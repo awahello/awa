@@ -47,7 +47,7 @@ sh/
 
 | 编号 | 名称 | 实际执行 |
 |---|---|---|
-| 106 | 安装八合一代理 | `mack-a/v2ray-agent` 的 install.sh，Xray / Hysteria2 / Tuic / sing-box 八种组合，装完用 `vasma` 重进管理菜单 |
+| 106 | 安装八合一代理 | `mack-a/v2ray-agent` 的 install.sh，Xray / Hysteria2 / Tuic / sing-box 八种组合，装完用 `vasma` 重进管理菜单。**SELinux=Enforcing 时会先问一句、改成 permissive**（上游脚本遇到 Enforcing 直接 `exit 0`，只打印提示不安装） |
 | 107 | awamesh 组网控制台 | 拉 `awahello/awamesh` 的 install.sh，Docker 起控制台（默认 18443，占用自动后移） |
 | 108 | awadaoh 网址导航站 | `ghcr.io/awahello/awadaoh:latest`，3055 端口，安装时随机生成 `ADMIN_PASS` |
 

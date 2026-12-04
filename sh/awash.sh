@@ -11267,6 +11267,25 @@ EOF
 		      break_end
 		      continue
 		    fi
+		    # SELinux=Enforcing 时 mack-a 脚本只打印提示然后 exit 0，不会安装
+		    if command -v getenforce >/dev/null 2>&1 && [ "$(getenforce)" = "Enforcing" ]; then
+		      echo "⚠️  SELinux=Enforcing，八合一脚本会直接退出（只提示不安装）"
+		      read -e -p "临时设为 permissive 并继续？(y/N): " awa_sel
+		      case "$awa_sel" in
+		        y|Y)
+		          setenforce 0
+		          [ -f /etc/selinux/config ] && sed -i "s/^SELINUX=enforcing/SELINUX=permissive/" /etc/selinux/config
+		          echo "✅ 当前 $(getenforce)，/etc/selinux/config 已改 permissive（重启后仍生效）"
+		          ;;
+		        *)
+		          echo "已取消。手动执行："
+		          echo "  setenforce 0"
+		          echo "  sed -i 's/^SELINUX=enforcing/SELINUX=permissive/' /etc/selinux/config"
+		          break_end
+		          continue
+		          ;;
+		      esac
+		    fi
 		    read -e -p "回车开始安装，输入 n 取消: " awa_yn
 		    [ "$awa_yn" = "n" ] && continue
 		    command -v wget >/dev/null 2>&1 || { apt-get install -y wget >/dev/null 2>&1 || yum install -y wget >/dev/null 2>&1; }
