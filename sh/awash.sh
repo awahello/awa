@@ -1,5 +1,5 @@
 #!/bin/bash
-sh_v="3.1.5"
+sh_v="3.1.6"
 
 bai='\033[0m'
 hui='\e[37m'
@@ -5436,6 +5436,9 @@ linux_panel() {
 	  echo -e "${gl_kjlan}---------------------------------------------------------------------------------------"
 	  echo -e "${gl_kjlan}96.  ${gl_bai}CDN安装 ${gl_huang}★${gl_bai}                            ${gl_kjlan}97.  ${gl_bai}PVE开小鸡面板"
 	  echo -e "${gl_kjlan}104. ${gl_bai}用105必装脚本 ${gl_huang}★${gl_bai}                       ${gl_kjlan}105. ${gl_bai}网站密码论坛备份合并 ${gl_huang}★${gl_bai}"
+	  echo -e "${gl_kjlan}106. ${gl_bai}安装八合一代理(Xray/Hy2/Tuic/sing-box) ${gl_huang}★${gl_bai}"
+	  echo -e "${gl_kjlan}107. ${gl_bai}awamesh 组网控制台 ${gl_huang}★${gl_bai}"
+	  echo -e "${gl_kjlan}108. ${gl_bai}awadaoh 网址导航站 ${gl_huang}★${gl_bai}"
 	  echo -e "${gl_kjlan}------------------------"
 	  echo -e "${gl_kjlan}91自编译有48.80.83.84.85.86.87.88.89"
 	  echo -e "${gl_kjlan}0.   ${gl_bai}返回主菜单"
@@ -11251,6 +11254,81 @@ EOF
 		    echo "▶️ 正在启动定时远程备份与传送模块..."
 		    bash <(curl -fsSL https://raw.githubusercontent.com/awahello/awa/refs/heads/main/sh/zidonghebing.sh)
 		    echo "✅ 远程备份与传送模块执行完成。"
+		    ;;
+
+		  106)
+		    clear
+		    echo "▶️ 八合一代理安装（Xray / Hysteria2 / Tuic / sing-box）"
+		    echo "   支持: VLESS-Reality、VLESS-WS-TLS、VMess-WS、Trojan、Hysteria2、Tuic、sing-box"
+		    echo "   装完输入 vasma 可重新进入管理菜单"
+		    echo "------------------------------------------------------------"
+		    if [ "$(id -u)" != "0" ]; then
+		      echo "❌ 需要 root 权限"
+		      break_end
+		      continue
+		    fi
+		    read -e -p "回车开始安装，输入 n 取消: " awa_yn
+		    [ "$awa_yn" = "n" ] && continue
+		    command -v wget >/dev/null 2>&1 || { apt-get install -y wget >/dev/null 2>&1 || yum install -y wget >/dev/null 2>&1; }
+		    wget -P /root -N --no-check-certificate "https://raw.githubusercontent.com/mack-a/v2ray-agent/master/install.sh" || \
+		      curl -fsSL -o /root/install.sh "https://raw.githubusercontent.com/mack-a/v2ray-agent/master/install.sh"
+		    if [ ! -s /root/install.sh ] || ! head -1 /root/install.sh | grep -q "^#!"; then
+		      echo "❌ 下载失败或拿到的是 HTML 页，换加速地址重试："
+		      echo 'curl -fsSL -o /root/install.sh "https://gh-proxy.com/https://raw.githubusercontent.com/mack-a/v2ray-agent/master/install.sh" && chmod 700 /root/install.sh && /root/install.sh'
+		      break_end
+		      continue
+		    fi
+		    chmod 700 /root/install.sh && /root/install.sh
+		    ;;
+
+		  107)
+		    clear
+		    echo "▶️ awamesh 组网控制台（Mesh VPN）"
+		    echo "   仓库: https://github.com/awahello/awamesh"
+		    echo "------------------------------------------------------------"
+		    curl -fsSL -o /tmp/awamesh-install.sh https://raw.githubusercontent.com/awahello/awamesh/main/install.sh
+		    if [ ! -s /tmp/awamesh-install.sh ] || ! head -1 /tmp/awamesh-install.sh | grep -q "^#!"; then
+		      echo "❌ install.sh 下载失败，检查网络后重试"
+		      break_end
+		      continue
+		    fi
+		    sh -n /tmp/awamesh-install.sh && sh /tmp/awamesh-install.sh
+		    ;;
+
+		  108)
+		    clear
+		    echo "▶️ awadaoh 网址导航站（Docker）"
+		    echo "   仓库: https://github.com/awahello/awadaoh"
+		    echo "------------------------------------------------------------"
+		    if ! command -v docker >/dev/null 2>&1; then
+		      echo "❌ 未检测到 Docker，请先回主菜单用【6. Docker管理】安装"
+		      break_end
+		      continue
+		    fi
+		    mkdir -p /opt/awadaoh/conf /opt/awadaoh/uploads /opt/awadaoh/database
+		    APASS=$(head -c 18 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | cut -c1-12)
+		    cat > /opt/awadaoh/docker-compose.yml <<EOF
+services:
+  awadaoh:
+    image: ghcr.io/awahello/awadaoh:latest
+    container_name: awadaoh
+    volumes:
+      - ./conf:/app/conf
+      - ./uploads:/app/uploads
+      - ./database:/app/database
+    ports:
+      - 3055:3055
+    environment:
+      - TZ=Asia/Shanghai
+      - ADMIN_PASS=${APASS}
+    restart: unless-stopped
+EOF
+		    ( cd /opt/awadaoh && { docker compose up -d || docker-compose up -d; } )
+		    awadaoh_ip=$(curl -s4 --max-time 5 https://api.ipify.org)
+		    echo "✅ 前台 http://${awadaoh_ip:-服务器IP}:3055/"
+		    echo "✅ 后台 http://${awadaoh_ip:-服务器IP}:3055/admin"
+		    echo "✅ 账号 admin  密码 ${APASS}"
+		    echo "   （密码已写入 /opt/awadaoh/docker-compose.yml，可改 ADMIN_PASS 后重新 up -d）"
 		    ;;
 
 

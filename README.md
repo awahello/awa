@@ -2,7 +2,7 @@
 
 > 面向 Debian / Ubuntu / CentOS 的 VPS 运维脚本集合：环境部署、LNMP 建站、Docker 管理、备份迁移、系统工具。
 >
-> 当前版本 **3.1.5** ｜ 最近整理 2026-11-17
+> 当前版本 **3.1.6** ｜ 最近整理 2026-12-05
 
 ## 一条命令跑起来
 
@@ -40,6 +40,21 @@ sh/
   palworld.sh  discourse.sh  mailcaddy.sh    具体应用部署
   ...                     其余为单项工具脚本
 ```
+
+## 2026-12-05 新增：面板工具尾部三个条目
+
+主菜单 **11. 面板工具** 末尾新增 106–108 三项：
+
+| 编号 | 名称 | 实际执行 |
+|---|---|---|
+| 106 | 安装八合一代理 | `mack-a/v2ray-agent` 的 install.sh，Xray / Hysteria2 / Tuic / sing-box 八种组合，装完用 `vasma` 重进管理菜单 |
+| 107 | awamesh 组网控制台 | 拉 `awahello/awamesh` 的 install.sh，Docker 起控制台（默认 18443，占用自动后移） |
+| 108 | awadaoh 网址导航站 | `ghcr.io/awahello/awadaoh:latest`，3055 端口，安装时随机生成 `ADMIN_PASS` |
+
+三个条目统一做了「**先校验再执行**」：下载完先看 `head -1` 是不是 `#!`，不是就报错退出并打印 gh-proxy 备用命令。
+原因是 `bash <(curl ...)` 拿到空文件或 158 字节的 HTML 404 页时不会报错，直接静默跑完 —— 这类问题排查成本最高。
+
+`sh_v` 同步到 **3.1.6**。
 
 ## 2026-11-17 这次改了什么
 
